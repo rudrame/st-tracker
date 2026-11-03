@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StarMaker Live SID Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    body {
+      background: #090d16;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 10px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 620px;
+    }
+    .top-header {
+      text-align: center;
+      padding: 10px 0 16px;
+    }
+    .top-header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    .action-panel {
+      background: #131d31;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+    .status-dot.active {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .btn-main {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+    }
+    .btn-stop {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .round-card {
+      background: #131d31;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .round-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #24334d;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .winner-item {
+      background: #0b111e;
+      border: 1px solid #1e2b42;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .winner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-new {
+      background: #14532d;
+      color: #86efac;
+      border: 1px solid #22c55e;
+    }
+    .badge-repeat {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+    .user-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #facc15;
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .coins-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .winner-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131d31;
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .uid-display {
+      font-size: 12px;
+      color: #94a3b8;
+      font-family: monospace;
+    }
+    .sid-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sid-badge {
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+    }
+    .btn-copy {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn-copy:active {
+      background: #22c55e;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="top-header">
+      <h1>StarMaker Live SID Tracker</h1>
+    </div>
+
+    <div class="action-panel">
+      <div class="live-status">
+        <div id="dot" class="status-dot"></div>
+        <span id="status-label">Stopped</span>
+      </div>
+      <div>
+        <button id="toggle-btn" class="btn-main btn-start" onclick="toggleTracking()">Start Live</button>
+      </div>
+    </div>
+
+    <div id="feed"></div>
+  </div>
+
+  <script>
+    const WORKER_BASE_URL = "https://rough-brook-c381st-proxy.802117yt1.workers.dev";
+
+    let isMonitoring = false;
+    let pollTimer = null;
+    let lastProcessedRound = null;
+    const recordedUIDs = new Set();
+
+    function toggleTracking() {
+      isMonitoring = !isMonitoring;
+      const dot = document.getElementById("dot");
+      const label = document.getElementById("status-label");
+      const btn = document.getElementById("toggle-btn");
+
+      if (isMonitoring) {
+        dot.classList.add("active");
+        label.innerText = "Monitoring Live Rounds...";
+        btn.innerText = "Stop Live";
+        btn.className = "btn-main btn-stop";
+        checkRounds();
+      } else {
+        dot.classList.remove("active");
+        label.innerText = "Stopped";
+        btn.innerText = "Start Live";
+        btn.className = "btn-main btn-start";
+        clearTimeout(pollTimer);
+      }
+    }
+
+    async function checkRounds() {
+      if (!isMonitoring) return;
+
+      try {
+        const res = await fetch(`${WORKER_BASE_URL}/api/game`);
+        const json = await res.json();
+
+        const round = json?.curr_round_info?.curr_round;
+        const winners = json?.last_gods_list || json?.gods_reward_gold_list || [];
+
+        if (round && winners.length > 0 && round !== lastProcessedRound) {
+          lastProcessedRound = round;
+          renderCards(round, winners);
+        }
+      } catch (err) {
+        console.error("Game polling error:", err);
+      }
+
+      if (isMonitoring) {
+        pollTimer = setTimeout(checkRounds, 3000);
+      }
+    }
+
+    async function renderCards(roundNum, winners) {
+      const feed = document.getElementById("feed");
+      const card = document.createElement("div");
+      card.className = "round-card";
+
+      let header = `
+        <div class="round-header">
+          <span>Round #${roundNum}</span>
+          <span style="font-size:12px; color:#38bdf8;">Top 3 Winners</span>
+        </div>
+      `;
+
+      let itemsHtml = "";
+
+      for (let i = 0; i < Math.min(winners.length, 3); i++) {
+        const user = winners[i];
+        let uid = user.id || user.user_id;
+
+        if (!uid && user.profile_image) {
+          const m = user.profile_image.match(/users\/(\d+)\//);
+          uid = m ? m[1] : null;
+        }
+
+        if (uid) {
+          const uidStr = String(uid).trim();
+          const isRepeat = recordedUIDs.has(uidStr);
+          recordedUIDs.add(uidStr);
+
+          const coins = (user.last_round_golds || user.reward_gold || 0).toLocaleString();
+          const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
+          const badgeText = isRepeat ? "REPEAT" : "NEW";
+
+          itemsHtml += `
+            <div class="winner-item" id="item-${roundNum}-${i}">
+              <div class="winner-top">
+                <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
+                <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
+                <span class="coins-text">${coins} Coins</span>
+              </div>
+              <div class="winner-bottom">
+                <span class="uid-display">UID: ${uidStr}</span>
+                <div class="sid-container">
+                  <span class="sid-badge" id="sid-${roundNum}-${i}">...</span>
+                  <button class="btn-copy" onclick="copySid('sid-${roundNum}-${i}')">Copy</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
+            .then(res => res.json())
+            .then(profile => {
+              const nameEl = document.getElementById(`name-${roundNum}-${i}`);
+              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
+              if (nameEl) nameEl.innerText = profile?.stage_name || profile?.name || "Unknown";
+              if (sidEl) sidEl.innerText = profile?.sid || "N/A";
+            })
+            .catch(() => {
+              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
+              if (sidEl) sidEl.innerText = "N/A";
+            });
+        }
+      }
+
+      card.innerHTML = header + itemsHtml;
+      feed.insertBefore(card, feed.firstChild);
+    }
+
+    function copySid(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = el.innerText;
+      if (val === "..." || val === "N/A") return;
+
+      navigator.clipboard.writeText(val).then(() => {
+        alert("SID Copied: " + val);
+      });
+    }
+  </script>
+</body>
+</html>
