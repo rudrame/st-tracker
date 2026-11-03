@@ -27,13 +27,11 @@
       max-width: 620px;
     }
     .top-header {
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      text-align: center;
       padding: 10px 0 16px;
     }
     .top-header h1 {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       color: #38bdf8;
       letter-spacing: 0.5px;
@@ -124,8 +122,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
     }
     .badge {
       font-size: 11px;
@@ -212,7 +208,7 @@
 
   <div class="wrapper">
     <div class="top-header">
-      <h1>StarMaker SID Tracker</h1>
+      <h1>StarMaker Live SID Tracker</h1>
     </div>
 
     <div class="action-panel">
@@ -296,84 +292,4 @@
 
       for (let i = 0; i < Math.min(winners.length, 3); i++) {
         const user = winners[i];
-        let rawUid = user.id || user.user_id;
-
-        if (!rawUid && user.profile_image) {
-          const m = user.profile_image.match(/users\/(\d+)\//);
-          rawUid = m ? m[1] : null;
-        }
-
-        // Mystery Man Detection
-        const rawName = (user.stage_name || user.name || "").trim().toLowerCase();
-        const isMystery = rawName.includes("mystery") || rawName.includes("神秘") || user.is_mystery === true || !rawUid || rawUid == 0;
-
-        const uidStr = rawUid && rawUid != 0 ? String(rawUid).trim() : null;
-        const isRepeat = uidStr ? recordedUIDs.has(uidStr) : false;
-        if (uidStr) recordedUIDs.add(uidStr);
-
-        const coins = (user.last_round_golds || user.reward_gold || 0).toLocaleString();
-        const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
-        const badgeText = isRepeat ? "REPEAT" : "NEW";
-
-        const mysteryBadge = isMystery ? `<span class="badge badge-mystery">🕵️ MYSTERY MAN</span>` : "";
-
-        itemsHtml += `
-          <div class="winner-item ${isMystery ? 'is-mystery' : ''}" id="item-${roundNum}-${i}">
-            <div class="winner-top">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
-                ${mysteryBadge}
-              </div>
-              <span class="user-name" id="name-${roundNum}-${i}">${isMystery ? 'Mystery Man' : 'Loading...'}</span>
-              <span class="coins-text">${coins} Coins</span>
-            </div>
-            <div class="winner-bottom">
-              <span class="uid-display">UID: ${uidStr || 'N/A'}</span>
-              <div class="sid-container">
-                <span class="sid-badge" id="sid-${roundNum}-${i}">...</span>
-                <button class="btn-copy" onclick="copySid('sid-${roundNum}-${i}')">Copy</button>
-              </div>
-            </div>
-          </div>
-        `;
-
-        // UID hone par chahe Mystery Man ho ya normal user, SID fetch hoga:
-        if (uidStr) {
-          fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
-            .then(res => res.json())
-            .then(profile => {
-              const nameEl = document.getElementById(`name-${roundNum}-${i}`);
-              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
-              const profName = (profile?.stage_name || profile?.name || "").trim();
-              
-              if (nameEl && !isMystery) {
-                nameEl.innerText = profName || "Unknown";
-              }
-              if (sidEl) {
-                sidEl.innerText = profile?.sid || "N/A";
-              }
-            })
-            .catch(() => {
-              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
-              if (sidEl) sidEl.innerText = "N/A";
-            });
-        }
-      }
-
-      card.innerHTML = header + itemsHtml;
-      feed.insertBefore(card, feed.firstChild);
-    }
-
-    function copySid(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const val = el.innerText;
-      if (val === "..." || val === "N/A") return;
-
-      navigator.clipboard.writeText(val).then(() => {
-        alert("SID Copied: " + val);
-      });
-    }
-  </script>
-</body>
-</html>
+        let uid = user.id || user.user_id;
