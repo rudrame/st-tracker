@@ -22,114 +22,21 @@
       align-items: center;
       padding: 14px 10px;
     }
-
-    /* Login Screen Modal */
-    #login-overlay {
-      position: fixed;
-      inset: 0;
-      background: #090d16;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .login-box {
-      background: #131d31;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 24px;
-      width: 100%;
-      max-width: 360px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      text-align: center;
-    }
-    .login-box h2 {
-      font-size: 19px;
-      font-weight: 800;
-      color: #38bdf8;
-      margin-bottom: 8px;
-    }
-    .login-box p {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 20px;
-    }
-    .input-group {
-      margin-bottom: 14px;
-      text-align: left;
-    }
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .input-group input {
-      width: 100%;
-      padding: 11px 12px;
-      background: #0b111e;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      color: #ffffff;
-      font-size: 14px;
-      outline: none;
-    }
-    .input-group input:focus {
-      border-color: #38bdf8;
-    }
-    .btn-login {
-      width: 100%;
-      padding: 11px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: 0.2s;
-    }
-    .btn-login:hover {
-      opacity: 0.9;
-    }
-    .error-msg {
-      color: #ef4444;
-      font-size: 12px;
-      margin-top: 10px;
-      display: none;
-      font-weight: 600;
-    }
-
-    /* Main App Layout */
     .wrapper {
       width: 100%;
       max-width: 620px;
-      display: none;
     }
     .top-header {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       padding: 10px 0 16px;
     }
     .top-header h1 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: #38bdf8;
       letter-spacing: 0.5px;
-    }
-    .btn-logout {
-      background: #334155;
-      color: #cbd5e1;
-      border: none;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
     }
     .action-panel {
       background: #131d31;
@@ -209,10 +116,16 @@
       flex-direction: column;
       gap: 8px;
     }
+    .winner-item.is-mystery {
+      border: 1px dashed #a855f7;
+      background: #140d21;
+    }
     .winner-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .badge {
       font-size: 11px;
@@ -232,6 +145,12 @@
       background: #7f1d1d;
       color: #fca5a5;
       border: 1px solid #ef4444;
+    }
+    .badge-mystery {
+      background: #581c87;
+      color: #e9d5ff;
+      border: 1px solid #a855f7;
+      font-weight: 800;
     }
     .user-name {
       font-size: 14px;
@@ -291,32 +210,9 @@
 </head>
 <body>
 
-  <!-- Gatekeeper Login Screen -->
-  <div id="login-overlay">
-    <div class="login-box">
-      <h2>Authorization Required</h2>
-      <p>Tracker access karne ke liye User ID aur Password enter karein.</p>
-      
-      <div class="input-group">
-        <label>User ID</label>
-        <input type="text" id="auth-user" placeholder="Enter ID" autocomplete="off">
-      </div>
-      
-      <div class="input-group">
-        <label>Password</label>
-        <input type="password" id="auth-pass" placeholder="Enter Password">
-      </div>
-      
-      <button class="btn-login" onclick="attemptLogin()">Login</button>
-      <div id="login-err" class="error-msg">Galat ID ya Password!</div>
-    </div>
-  </div>
-
-  <!-- Main Application Wrapper -->
-  <div class="wrapper" id="main-content">
+  <div class="wrapper">
     <div class="top-header">
       <h1>StarMaker SID Tracker</h1>
-      <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
 
     <div class="action-panel">
@@ -333,46 +229,8 @@
   </div>
 
   <script>
-    // ==========================================
-    // 1. APNA LOGIN ID AUR PASSWORD YAHA SET KAREIN:
-    // ==========================================
-    const VALID_USER = "admin";
-    const VALID_PASS = "rudra777";
-
-    // 2. Cloudflare Worker URL:
     const WORKER_BASE_URL = "https://rough-brook-c381st-proxy.802117yt1.workers.dev";
 
-    // Auth Logic
-    function checkAuth() {
-      if (localStorage.getItem("st_authenticated") === "true") {
-        document.getElementById("login-overlay").style.display = "none";
-        document.getElementById("main-content").style.display = "block";
-      }
-    }
-
-    function attemptLogin() {
-      const u = document.getElementById("auth-user").value.trim();
-      const p = document.getElementById("auth-pass").value.trim();
-      const err = document.getElementById("login-err");
-
-      if (u === VALID_USER && p === VALID_PASS) {
-        localStorage.setItem("st_authenticated", "true");
-        document.getElementById("login-overlay").style.display = "none";
-        document.getElementById("main-content").style.display = "block";
-        err.style.display = "none";
-      } else {
-        err.style.display = "block";
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem("st_authenticated");
-      location.reload();
-    }
-
-    window.onload = checkAuth;
-
-    // Tracker Polling Logic
     let isMonitoring = false;
     let pollTimer = null;
     let lastProcessedRound = null;
@@ -438,46 +296,61 @@
 
       for (let i = 0; i < Math.min(winners.length, 3); i++) {
         const user = winners[i];
-        let uid = user.id || user.user_id;
+        let rawUid = user.id || user.user_id;
 
-        if (!uid && user.profile_image) {
+        if (!rawUid && user.profile_image) {
           const m = user.profile_image.match(/users\/(\d+)\//);
-          uid = m ? m[1] : null;
+          rawUid = m ? m[1] : null;
         }
 
-        if (uid) {
-          const uidStr = String(uid).trim();
-          const isRepeat = recordedUIDs.has(uidStr);
-          recordedUIDs.add(uidStr);
+        // Mystery Man Detection
+        const rawName = (user.stage_name || user.name || "").trim().toLowerCase();
+        const isMystery = !rawUid || rawUid == 0 || rawName.includes("mystery") || rawName.includes("神秘") || user.is_mystery === true;
 
-          const coins = (user.last_round_golds || user.reward_gold || 0).toLocaleString();
-          const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
-          const badgeText = isRepeat ? "REPEAT" : "NEW";
+        const uidStr = rawUid && rawUid != 0 ? String(rawUid).trim() : null;
+        const isRepeat = uidStr ? recordedUIDs.has(uidStr) : false;
+        if (uidStr) recordedUIDs.add(uidStr);
 
-          itemsHtml += `
-            <div class="winner-item" id="item-${roundNum}-${i}">
-              <div class="winner-top">
+        const coins = (user.last_round_golds || user.reward_gold || 0).toLocaleString();
+        const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
+        const badgeText = isRepeat ? "REPEAT" : "NEW";
+
+        const mysteryBadge = isMystery ? `<span class="badge badge-mystery">🕵️ MYSTERY MAN</span>` : "";
+
+        itemsHtml += `
+          <div class="winner-item ${isMystery ? 'is-mystery' : ''}" id="item-${roundNum}-${i}">
+            <div class="winner-top">
+              <div style="display:flex; align-items:center; gap:6px;">
                 <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
-                <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
-                <span class="coins-text">${coins} Coins</span>
+                ${mysteryBadge}
               </div>
-              <div class="winner-bottom">
-                <span class="uid-display">UID: ${uidStr}</span>
-                <div class="sid-container">
-                  <span class="sid-badge" id="sid-${roundNum}-${i}">...</span>
-                  <button class="btn-copy" onclick="copySid('sid-${roundNum}-${i}')">Copy</button>
-                </div>
+              <span class="user-name" id="name-${roundNum}-${i}">${isMystery ? 'Mystery Man' : 'Loading...'}</span>
+              <span class="coins-text">${coins} Coins</span>
+            </div>
+            <div class="winner-bottom">
+              <span class="uid-display">UID: ${uidStr || '[Hidden]'}</span>
+              <div class="sid-container">
+                <span class="sid-badge" id="sid-${roundNum}-${i}">${isMystery ? '[Hidden]' : '...'}</span>
+                <button class="btn-copy" onclick="copySid('sid-${roundNum}-${i}')">Copy</button>
               </div>
             </div>
-          `;
+          </div>
+        `;
 
+        if (uidStr && !isMystery) {
           fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
             .then(res => res.json())
             .then(profile => {
               const nameEl = document.getElementById(`name-${roundNum}-${i}`);
               const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
-              if (nameEl) nameEl.innerText = profile?.stage_name || profile?.name || "Unknown";
-              if (sidEl) sidEl.innerText = profile?.sid || "N/A";
+              const profName = (profile?.stage_name || profile?.name || "").trim();
+              
+              if (nameEl) {
+                nameEl.innerText = profName || "Unknown";
+              }
+              if (sidEl) {
+                sidEl.innerText = profile?.sid || "N/A";
+              }
             })
             .catch(() => {
               const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
@@ -494,7 +367,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       const val = el.innerText;
-      if (val === "..." || val === "N/A") return;
+      if (val === "..." || val === "N/A" || val === "[Hidden]") return;
 
       navigator.clipboard.writeText(val).then(() => {
         alert("SID Copied: " + val);
