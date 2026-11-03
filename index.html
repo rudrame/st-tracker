@@ -114,14 +114,18 @@
       flex-direction: column;
       gap: 8px;
     }
-    .winner-item.is-mystery {
-      border: 1px dashed #a855f7;
-      background: #140d21;
-    }
     .winner-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+    .user-info-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      flex: 1;
     }
     .badge {
       font-size: 11px;
@@ -131,6 +135,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
     .badge-new {
       background: #14532d;
@@ -147,12 +152,15 @@
       color: #e9d5ff;
       border: 1px solid #a855f7;
       font-weight: 800;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
     }
     .user-name {
       font-size: 14px;
       font-weight: 700;
       color: #facc15;
-      max-width: 170px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -161,6 +169,7 @@
       font-size: 13px;
       font-weight: 700;
       color: #38bdf8;
+      flex-shrink: 0;
     }
     .winner-bottom {
       display: flex;
@@ -304,7 +313,7 @@
           const isRepeat = recordedUIDs.has(uidStr);
           recordedUIDs.add(uidStr);
 
-          // Mystery Man condition check
+          // Check if user was Mystery Man in round
           const rawName = (user.stage_name || user.name || "").trim().toLowerCase();
           const isMystery = rawName.includes("mystery") || rawName.includes("神秘") || user.is_mystery === true;
 
@@ -312,16 +321,17 @@
           const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
           const badgeText = isRepeat ? "REPEAT" : "NEW";
 
-          const mysteryBadge = isMystery ? `<span class="badge badge-mystery">🕵️ MYSTERY MAN</span>` : "";
+          // Naam ke theek aage badge
+          const mysteryBadge = isMystery ? `<span class="badge-mystery">🕵️ MYSTERY MAN</span>` : "";
 
           itemsHtml += `
-            <div class="winner-item ${isMystery ? 'is-mystery' : ''}" id="item-${roundNum}-${i}">
+            <div class="winner-item" id="item-${roundNum}-${i}">
               <div class="winner-top">
-                <div style="display:flex; align-items:center; gap:6px;">
+                <div class="user-info-box">
                   <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
+                  <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
                   ${mysteryBadge}
                 </div>
-                <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
                 <span class="coins-text">${coins} Coins</span>
               </div>
               <div class="winner-bottom">
@@ -334,7 +344,7 @@
             </div>
           `;
 
-          // API call: Real Stage Name aur Asli SID dono nikalne ke liye
+          // Asli Profile Name aur Asli SID fetch karna
           fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
             .then(res => res.json())
             .then(profile => {
@@ -342,7 +352,6 @@
               const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
               
               if (nameEl) {
-                // Ab chahe mystery man ho ya normal user, uska asli profile name hi print hoga
                 nameEl.innerText = profile?.stage_name || profile?.name || "Unknown";
               }
               if (sidEl) {
