@@ -114,17 +114,21 @@
       flex-direction: column;
       gap: 8px;
     }
+    .winner-item.is-mystery {
+      border: 1px dashed #a855f7;
+      background: #140d21;
+    }
     .winner-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
-    .user-info-box {
+    .winner-top-left {
       display: flex;
       align-items: center;
-      gap: 6px;
-      overflow: hidden;
+      gap: 8px;
+      min-width: 0;
       flex: 1;
     }
     .badge {
@@ -147,16 +151,6 @@
       color: #fca5a5;
       border: 1px solid #ef4444;
     }
-    .badge-mystery {
-      background: #581c87;
-      color: #e9d5ff;
-      border: 1px solid #a855f7;
-      font-weight: 800;
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
     .user-name {
       font-size: 14px;
       font-weight: 700;
@@ -164,12 +158,33 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
     .coins-text {
       font-size: 13px;
       font-weight: 700;
       color: #38bdf8;
       flex-shrink: 0;
+    }
+    /* Mystery Man dedicated row */
+    .mystery-row {
+      display: flex;
+      align-items: center;
+      padding: 1px 0 2px;
+    }
+    .badge-mystery {
+      background: #581c87;
+      color: #e9d5ff;
+      border: 1px solid #a855f7;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.5px;
     }
     .winner-bottom {
       display: flex;
@@ -313,7 +328,7 @@
           const isRepeat = recordedUIDs.has(uidStr);
           recordedUIDs.add(uidStr);
 
-          // Check if user was Mystery Man in round
+          // Mystery Man detection check
           const rawName = (user.stage_name || user.name || "").trim().toLowerCase();
           const isMystery = rawName.includes("mystery") || rawName.includes("神秘") || user.is_mystery === true;
 
@@ -321,19 +336,23 @@
           const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
           const badgeText = isRepeat ? "REPEAT" : "NEW";
 
-          // Naam ke theek aage badge
-          const mysteryBadge = isMystery ? `<span class="badge-mystery">🕵️ MYSTERY MAN</span>` : "";
+          // Dedicated separate row for Mystery Man tag
+          const mysteryRowHtml = isMystery ? `
+            <div class="mystery-row">
+              <span class="badge-mystery">🕵️ MYSTERY MAN</span>
+            </div>
+          ` : "";
 
           itemsHtml += `
-            <div class="winner-item" id="item-${roundNum}-${i}">
+            <div class="winner-item ${isMystery ? 'is-mystery' : ''}" id="item-${roundNum}-${i}">
               <div class="winner-top">
-                <div class="user-info-box">
+                <div class="winner-top-left">
                   <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
                   <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
-                  ${mysteryBadge}
                 </div>
                 <span class="coins-text">${coins} Coins</span>
               </div>
+              ${mysteryRowHtml}
               <div class="winner-bottom">
                 <span class="uid-display">UID: ${uidStr}</span>
                 <div class="sid-container">
@@ -344,7 +363,7 @@
             </div>
           `;
 
-          // Asli Profile Name aur Asli SID fetch karna
+          // API se Real Name aur Asli SID fetch karna
           fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
             .then(res => res.json())
             .then(profile => {
