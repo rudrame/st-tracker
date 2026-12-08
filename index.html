@@ -85,7 +85,7 @@
       color: #ffffff;
     }
 
-    /* Start Live dabane par dikhne wala Surprise Overlay */
+    /* Surprise Overlay */
     #surprise-layer {
       display: none;
       position: fixed;
@@ -101,6 +101,23 @@
     }
     #surprise-layer.active {
       display: flex;
+    }
+
+    /* Music Toggle Pill */
+    .music-pill {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      color: #fbcfe8;
+      padding: 7px 14px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
     }
 
     .bg-hearts {
@@ -171,7 +188,6 @@
       margin-bottom: 22px;
     }
 
-    /* Left-to-Right Sliding Text */
     .marquee-box {
       width: 100%;
       overflow: hidden;
@@ -230,7 +246,9 @@
 </head>
 <body>
 
-  <!-- Pehla / Normal Tracker Interface -->
+  <!-- Yahan apni MP3 file ka naam likhein (jaise: song.mp3) -->
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
   <div class="wrapper">
     <div class="top-header">
       <h1>StarMaker Live SID Tracker</h1>
@@ -249,8 +267,9 @@
     <div id="feed"></div>
   </div>
 
-  <!-- Start Live Click Karne Par Khulne Wala Surprise View -->
+  <!-- Surprise Overlay -->
   <div id="surprise-layer">
+    <button class="music-pill" id="music-btn" onclick="toggleAudio()">🔊 Music On</button>
     <div class="bg-hearts" id="hearts-container"></div>
 
     <div class="surprise-card">
@@ -281,6 +300,8 @@
   <script>
     let isMonitoring = false;
     let heartInterval = null;
+    const bgMusic = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
 
     function toggleTracking() {
       isMonitoring = !isMonitoring;
@@ -297,6 +318,10 @@
 
         layer.classList.add("active");
         startHearts();
+
+        // Start Live click hote hi music play karega
+        bgMusic.volume = 0.75;
+        bgMusic.play().catch(err => console.log("Audio play error:", err));
       } else {
         dot.classList.remove("active");
         label.innerText = "Stopped";
@@ -305,6 +330,17 @@
 
         layer.classList.remove("active");
         stopHearts();
+        bgMusic.pause();
+      }
+    }
+
+    function toggleAudio() {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicBtn.innerText = "🔊 Music On";
+      } else {
+        bgMusic.pause();
+        musicBtn.innerText = "🔇 Music Off";
       }
     }
 
