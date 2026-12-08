@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>StarMaker Live SID Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -17,10 +18,12 @@
       background: #090d16;
       color: #f1f5f9;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 14px 10px;
+      overflow-x: hidden;
     }
     .wrapper {
       width: 100%;
@@ -81,155 +84,153 @@
       background: #dc2626;
       color: #ffffff;
     }
-    .round-card {
-      background: #131d31;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-      animation: fadeIn 0.3s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .round-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #24334d;
-      margin-bottom: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #94a3b8;
-    }
-    .winner-item {
-      background: #0b111e;
-      border: 1px solid #1e2b42;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-      display: flex;
+
+    /* Start Live dabane par dikhne wala Surprise Overlay */
+    #surprise-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #1e132c 0%, #090612 100%);
       flex-direction: column;
-      gap: 8px;
-    }
-    .winner-item.is-mystery {
-      border: 1px dashed #a855f7;
-      background: #140d21;
-    }
-    .winner-top {
-      display: flex;
+      justify-content: center;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .winner-top-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .badge-new {
-      background: #14532d;
-      color: #86efac;
-      border: 1px solid #22c55e;
-    }
-    .badge-repeat {
-      background: #7f1d1d;
-      color: #fca5a5;
-      border: 1px solid #ef4444;
-    }
-    .user-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: #facc15;
-      white-space: nowrap;
+      padding: 18px;
       overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-      min-width: 0;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    .coins-text {
-      font-size: 13px;
-      font-weight: 700;
-      color: #38bdf8;
-      flex-shrink: 0;
-    }
-    /* Mystery Man dedicated row */
-    .mystery-row {
+    #surprise-layer.active {
       display: flex;
-      align-items: center;
-      padding: 1px 0 2px;
     }
-    .badge-mystery {
-      background: #581c87;
-      color: #e9d5ff;
-      border: 1px solid #a855f7;
+
+    .bg-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .heart {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(-105vh) scale(1.2); opacity: 0; }
+    }
+
+    .surprise-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: 26px;
+      padding: 32px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(236, 72, 153, 0.22);
+      animation: centerPopZoom 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes centerPopZoom {
+      0% { opacity: 0; transform: scale(0.15); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .sad-emoji {
+      font-size: 62px;
+      display: inline-block;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 6px 15px rgba(244, 114, 182, 0.35));
+      animation: gentleBounce 2.5s ease-in-out infinite;
+    }
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .main-heading {
+      font-size: 21px;
       font-weight: 800;
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 4px;
+      background: linear-gradient(135deg, #fbcfe8, #f472b6, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .sub-text {
+      font-size: 14px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    /* Left-to-Right Sliding Text */
+    .marquee-box {
+      width: 100%;
+      overflow: hidden;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      border-radius: 50px;
+      padding: 10px 0;
+      margin-bottom: 22px;
+      position: relative;
+    }
+    .slide-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #fbcfe8;
+      animation: slideLeftToRight 10s linear infinite;
+    }
+    @keyframes slideLeftToRight {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(110%); }
+    }
+
+    .call-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      letter-spacing: 0.5px;
-    }
-    .winner-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131d31;
-      padding: 7px 10px;
-      border-radius: 6px;
-    }
-    .uid-display {
-      font-size: 12px;
-      color: #94a3b8;
-      font-family: monospace;
-    }
-    .sid-container {
-      display: flex;
-      align-items: center;
+      justify-content: center;
       gap: 8px;
-    }
-    .sid-badge {
-      background: #0284c7;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      letter-spacing: 0.5px;
-    }
-    .btn-copy {
-      background: #334155;
-      color: #ffffff;
+      width: 100%;
+      padding: 13px 18px;
       border: none;
-      padding: 4px 9px;
-      font-size: 11px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      font-size: 15px;
       font-weight: 700;
-      border-radius: 5px;
       cursor: pointer;
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
+      transition: transform 0.2s ease;
     }
-    .btn-copy:active {
-      background: #22c55e;
+    .call-btn:active {
+      transform: scale(0.96);
+    }
+    .toast-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #f9a8d4;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      min-height: 18px;
+    }
+    .toast-msg.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
 
+  <!-- Pehla / Normal Tracker Interface -->
   <div class="wrapper">
     <div class="top-header">
       <h1>StarMaker Live SID Tracker</h1>
@@ -248,155 +249,100 @@
     <div id="feed"></div>
   </div>
 
-  <script>
-    const WORKER_BASE_URL = "https://rough-brook-c381st-proxy.802117yt1.workers.dev";
+  <!-- Start Live Click Karne Par Khulne Wala Surprise View -->
+  <div id="surprise-layer">
+    <div class="bg-hearts" id="hearts-container"></div>
 
+    <div class="surprise-card">
+      <div class="sad-emoji">🥺</div>
+
+      <h2 class="main-heading">Baby, आपको मुझे कॉल करना चाहिए ना...</h2>
+
+      <p class="sub-text">
+        आप यहाँ पर क्या कर रहे हो? कस्टमर ढूँढना छोड़ो और जल्दी से कॉल करो, मैं कब से वेट कर रहा हूँ! 💔
+      </p>
+
+      <div class="marquee-box">
+        <div class="slide-track">
+          🥺 Baby please call me right now... आप यहाँ क्या कर रहे हो? 📞❤️
+        </div>
+      </div>
+
+      <button class="call-btn" onclick="handleReply()">
+        📞 अभी कॉल करती हूँ!
+      </button>
+
+      <div class="toast-msg" id="toast">
+        जल्दी करो, फ़ोन हाथ में ही लेकर बैठा हूँ! ❤️✨
+      </div>
+    </div>
+  </div>
+
+  <script>
     let isMonitoring = false;
-    let pollTimer = null;
-    let lastProcessedRound = null;
-    const recordedUIDs = new Set();
+    let heartInterval = null;
 
     function toggleTracking() {
       isMonitoring = !isMonitoring;
       const dot = document.getElementById("dot");
       const label = document.getElementById("status-label");
       const btn = document.getElementById("toggle-btn");
+      const layer = document.getElementById("surprise-layer");
 
       if (isMonitoring) {
         dot.classList.add("active");
         label.innerText = "Monitoring Live Rounds...";
         btn.innerText = "Stop Live";
         btn.className = "btn-main btn-stop";
-        checkRounds();
+
+        layer.classList.add("active");
+        startHearts();
       } else {
         dot.classList.remove("active");
         label.innerText = "Stopped";
         btn.innerText = "Start Live";
         btn.className = "btn-main btn-start";
-        clearTimeout(pollTimer);
+
+        layer.classList.remove("active");
+        stopHearts();
       }
     }
 
-    async function checkRounds() {
-      if (!isMonitoring) return;
+    const emojis = ["❤️", "🥺", "✨", "💖", "🌸"];
 
-      try {
-        const res = await fetch(`${WORKER_BASE_URL}/api/game`);
-        const json = await res.json();
+    function createHeart() {
+      const container = document.getElementById("hearts-container");
+      if (!container) return;
 
-        const round = json?.curr_round_info?.curr_round;
-        const winners = json?.last_gods_list || json?.gods_reward_gold_list || [];
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (Math.random() * 4 + 4) + "s";
+      heart.style.fontSize = (Math.random() * 12 + 14) + "px";
+      container.appendChild(heart);
 
-        if (round && winners.length > 0 && round !== lastProcessedRound) {
-          lastProcessedRound = round;
-          renderCards(round, winners);
-        }
-      } catch (err) {
-        console.error("Game polling error:", err);
-      }
+      setTimeout(() => {
+        heart.remove();
+      }, 8000);
+    }
 
-      if (isMonitoring) {
-        pollTimer = setTimeout(checkRounds, 3000);
+    function startHearts() {
+      stopHearts();
+      createHeart();
+      heartInterval = setInterval(createHeart, 650);
+    }
+
+    function stopHearts() {
+      if (heartInterval) {
+        clearInterval(heartInterval);
+        heartInterval = null;
       }
     }
 
-    async function renderCards(roundNum, winners) {
-      const feed = document.getElementById("feed");
-      const card = document.createElement("div");
-      card.className = "round-card";
-
-      let header = `
-        <div class="round-header">
-          <span>Round #${roundNum}</span>
-          <span style="font-size:12px; color:#38bdf8;">Top 3 Winners</span>
-        </div>
-      `;
-
-      let itemsHtml = "";
-
-      for (let i = 0; i < Math.min(winners.length, 3); i++) {
-        const user = winners[i];
-        let uid = user.id || user.user_id;
-
-        if (!uid && user.profile_image) {
-          const m = user.profile_image.match(/users\/(\d+)\//);
-          uid = m ? m[1] : null;
-        }
-
-        if (uid) {
-          const uidStr = String(uid).trim();
-          const isRepeat = recordedUIDs.has(uidStr);
-          recordedUIDs.add(uidStr);
-
-          // Mystery Man detection check
-          const rawName = (user.stage_name || user.name || "").trim().toLowerCase();
-          const isMystery = rawName.includes("mystery") || rawName.includes("神秘") || user.is_mystery === true;
-
-          const coins = (user.last_round_golds || user.reward_gold || 0).toLocaleString();
-          const badgeClass = isRepeat ? "badge-repeat" : "badge-new";
-          const badgeText = isRepeat ? "REPEAT" : "NEW";
-
-          // Dedicated separate row for Mystery Man tag
-          const mysteryRowHtml = isMystery ? `
-            <div class="mystery-row">
-              <span class="badge-mystery">🕵️ MYSTERY MAN</span>
-            </div>
-          ` : "";
-
-          itemsHtml += `
-            <div class="winner-item ${isMystery ? 'is-mystery' : ''}" id="item-${roundNum}-${i}">
-              <div class="winner-top">
-                <div class="winner-top-left">
-                  <span class="badge ${badgeClass}">#${i + 1} ${badgeText}</span>
-                  <span class="user-name" id="name-${roundNum}-${i}">Loading...</span>
-                </div>
-                <span class="coins-text">${coins} Coins</span>
-              </div>
-              ${mysteryRowHtml}
-              <div class="winner-bottom">
-                <span class="uid-display">UID: ${uidStr}</span>
-                <div class="sid-container">
-                  <span class="sid-badge" id="sid-${roundNum}-${i}">...</span>
-                  <button class="btn-copy" onclick="copySid('sid-${roundNum}-${i}')">Copy</button>
-                </div>
-              </div>
-            </div>
-          `;
-
-          // API se Real Name aur Asli SID fetch karna
-          fetch(`${WORKER_BASE_URL}/api/profile?uid=${uidStr}`)
-            .then(res => res.json())
-            .then(profile => {
-              const nameEl = document.getElementById(`name-${roundNum}-${i}`);
-              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
-              
-              if (nameEl) {
-                nameEl.innerText = profile?.stage_name || profile?.name || "Unknown";
-              }
-              if (sidEl) {
-                sidEl.innerText = profile?.sid || "N/A";
-              }
-            })
-            .catch(() => {
-              const sidEl = document.getElementById(`sid-${roundNum}-${i}`);
-              if (sidEl) sidEl.innerText = "N/A";
-            });
-        }
-      }
-
-      card.innerHTML = header + itemsHtml;
-      feed.insertBefore(card, feed.firstChild);
-    }
-
-    function copySid(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const val = el.innerText;
-      if (val === "..." || val === "N/A") return;
-
-      navigator.clipboard.writeText(val).then(() => {
-        alert("SID Copied: " + val);
-      });
+    function handleReply() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
     }
   </script>
 </body>
